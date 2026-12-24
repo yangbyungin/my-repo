@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../core/errors/app_exception.dart';
+import '../../core/theme/app_colors.dart';
 import '../../data/models/models.dart';
 import '../common/image_pick.dart';
+import '../common/ui_kit.dart';
 import 'meal_edit_page.dart';
 
 class MealCapturePage extends StatefulWidget {
@@ -99,38 +101,113 @@ class _MealCapturePageState extends State<MealCapturePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('식단 기록')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('음식 사진이나 배달앱 캡처를 올리면 분석 후 수정해서 저장합니다. 키가 없으면 바로 직접 입력합니다.'),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _busy ? null : () => _fromImage('photo'),
-              icon: const Icon(Icons.restaurant),
-              label: const Text('음식 사진'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          const SoftCard(
+            child: Text(
+              '음식 사진이나 배달앱 캡처를 올리면 분석 후 수정해서 저장합니다. 키가 없으면 바로 직접 입력합니다.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+                height: 1.45,
+              ),
             ),
-            const SizedBox(height: 8),
-            FilledButton.tonalIcon(
-              onPressed: _busy ? null : () => _fromImage('delivery_capture'),
-              icon: const Icon(Icons.delivery_dining),
-              label: const Text('배달앱 캡처'),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _manual,
-              icon: const Icon(Icons.edit),
-              label: const Text('직접 입력'),
-            ),
-            if (_busy) ...[
-              const SizedBox(height: 24),
-              const Center(child: CircularProgressIndicator()),
-              if (_status != null) ...[
-                const SizedBox(height: 12),
-                Text(_status!, textAlign: TextAlign.center),
-              ],
+          ),
+          const SizedBox(height: 14),
+          _CaptureChoice(
+            icon: Icons.restaurant_outlined,
+            title: '음식 사진',
+            subtitle: '촬영하거나 갤러리에서 고릅니다',
+            onTap: _busy ? null : () => _fromImage('photo'),
+          ),
+          _CaptureChoice(
+            icon: Icons.delivery_dining_outlined,
+            title: '배달앱 캡처',
+            subtitle: '주문 화면을 올려 분석합니다',
+            color: AppColors.mintSoft,
+            iconColor: AppColors.mint,
+            onTap: _busy ? null : () => _fromImage('delivery_capture'),
+          ),
+          _CaptureChoice(
+            icon: Icons.edit_outlined,
+            title: '직접 입력',
+            subtitle: '메뉴와 영양 수치를 직접 적습니다',
+            color: const Color(0xFFF3EDE6),
+            iconColor: AppColors.muted,
+            onTap: _busy ? null : _manual,
+          ),
+          if (_busy) ...[
+            const SizedBox(height: 24),
+            const Center(child: CircularProgressIndicator()),
+            if (_status != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _status!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CaptureChoice extends StatelessWidget {
+  const _CaptureChoice({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.color = AppColors.peachSoft,
+    this.iconColor = AppColors.peach,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+  final Color color;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SoftCard(
+        onTap: onTap,
+        child: Row(
+          children: [
+            IconBlob(icon: icon, color: color, iconColor: iconColor),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.muted),
           ],
         ),
       ),

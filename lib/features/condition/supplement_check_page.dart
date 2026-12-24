@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
+import '../common/ui_kit.dart';
 
 class SupplementCheckPage extends StatefulWidget {
   const SupplementCheckPage({super.key});
@@ -94,35 +96,29 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _supplements.isEmpty && _slots.isEmpty
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      '영양제와 시간대를 직접 등록하면 체크할 수 있습니다.',
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+              ? const EmptyHint(
+                  text: '영양제와 시간대를 직접 등록하면 체크할 수 있습니다.',
                 )
               : ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
-                    Text('오늘 $_today'),
+                    PageIntro(title: '오늘', subtitle: _today),
                     if (_slots.isEmpty)
                       const Padding(
-                        padding: EdgeInsets.only(top: 8, bottom: 12),
-                        child: Text('시간대를 추가하면 복용 체크를 할 수 있습니다.'),
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: SoftCard(
+                          child: Text('시간대를 추가하면 복용 체크를 할 수 있습니다.'),
+                        ),
                       ),
                     if (_supplements.isEmpty)
                       const Padding(
-                        padding: EdgeInsets.only(top: 8, bottom: 12),
-                        child: Text('영양제를 등록해 주세요.'),
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: SoftCard(child: Text('영양제를 등록해 주세요.')),
                       ),
-                    const SizedBox(height: 12),
                     ..._supplements.map((supplement) {
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SoftCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -134,7 +130,7 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
                                           ? supplement.name
                                           : '${supplement.name} · ${supplement.doseText}',
                                       style: const TextStyle(
-                                        fontWeight: FontWeight.w600,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
                                   ),
@@ -156,6 +152,7 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(slot.label),
                                   value: taken,
+                                  activeColor: AppColors.peach,
                                   onChanged: (value) async {
                                     final day = _today;
                                     await AppScope.of(context)

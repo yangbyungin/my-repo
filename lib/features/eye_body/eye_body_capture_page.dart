@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
 import '../common/image_pick.dart';
+import '../common/ui_kit.dart';
 
 class EyeBodyCapturePage extends StatefulWidget {
   const EyeBodyCapturePage({super.key, this.recordedOn});
@@ -111,13 +113,9 @@ class _EyeBodyCapturePageState extends State<EyeBodyCapturePage> {
     return Scaffold(
       appBar: AppBar(title: const Text('눈바디 기록')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('날짜'),
-            subtitle: Text(_recordedOn),
-            trailing: const Icon(Icons.calendar_today),
+          SoftCard(
             onTap: () async {
               final picked = await showDatePicker(
                 context: context,
@@ -133,30 +131,72 @@ class _EyeBodyCapturePageState extends State<EyeBodyCapturePage> {
                 await _load();
               }
             },
+            child: Row(
+              children: [
+                const IconBlob(icon: Icons.calendar_today_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '날짜',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        _recordedOn,
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right, color: AppColors.muted),
+              ],
+            ),
           ),
+          const SizedBox(height: 12),
           _photoSlot('정면', _front, () => _pick(true)),
           _photoSlot('측면', _side, () => _pick(false)),
-          const SizedBox(height: 8),
-          Text(
-            _inbody == null
-                ? '이 날짜의 인바디 기록이 없습니다. 체중은 직접 입력할 수 있습니다.'
-                : '연결된 인바디: 체중 ${formatNumber(_inbody!.weightKg)} kg · 골격근 ${formatNumber(_inbody!.skeletalMuscleKg)} kg · 체지방 ${formatNumber(_inbody!.bodyFatPercent)} % · 내장지방 ${formatNumber(_inbody!.visceralFat)}',
+          SoftCard(
+            color: AppColors.mintSoft,
+            child: Text(
+              _inbody == null
+                  ? '이 날짜의 인바디 기록이 없습니다. 체중은 직접 입력할 수 있습니다.'
+                  : '연결된 인바디: 체중 ${formatNumber(_inbody!.weightKg)} kg · 골격근 ${formatNumber(_inbody!.skeletalMuscleKg)} kg · 체지방 ${formatNumber(_inbody!.bodyFatPercent)} % · 내장지방 ${formatNumber(_inbody!.visceralFat)}',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                height: 1.4,
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _weight,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: '체중 (kg)'),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _note,
-            decoration: const InputDecoration(labelText: '메모'),
+          const SizedBox(height: 12),
+          SoftCard(
+            child: Column(
+              children: [
+                TextField(
+                  controller: _weight,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: '체중 (kg)'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _note,
+                  decoration: const InputDecoration(labelText: '메모'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? '저장 중...' : '저장'),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? '저장 중...' : '저장'),
+            ),
           ),
         ],
       ),
@@ -164,19 +204,55 @@ class _EyeBodyCapturePageState extends State<EyeBodyCapturePage> {
   }
 
   Widget _photoSlot(String label, String? path, VoidCallback onPick) {
-    return Card(
-      child: ListTile(
-        title: Text(label),
-        subtitle: path == null
-            ? const Text('사진 없음')
-            : SizedBox(
-                height: 120,
-                child: File(path).existsSync()
-                    ? Image.file(File(path), fit: BoxFit.cover)
-                    : const Text('파일을 찾을 수 없습니다.'),
-              ),
-        trailing: const Icon(Icons.add_a_photo),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SoftCard(
         onTap: onPick,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                const Icon(Icons.add_a_photo_outlined, color: AppColors.muted),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (path == null)
+              Container(
+                height: 140,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.canvasDeep,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Text(
+                  '사진 없음',
+                  style: TextStyle(
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              )
+            else if (File(path).existsSync())
+              ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.file(
+                  File(path),
+                  height: 140,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              )
+            else
+              const Text('파일을 찾을 수 없습니다.'),
+          ],
+        ),
       ),
     );
   }

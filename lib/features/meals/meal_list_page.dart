@@ -4,6 +4,7 @@ import '../../app_services.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
+import '../common/ui_kit.dart';
 import 'meal_capture_page.dart';
 import 'meal_edit_page.dart';
 
@@ -35,76 +36,82 @@ class _MealListPageState extends State<MealListPage> {
     await _future;
   }
 
+  Future<void> _openCapture() async {
+    final refresh = AppScope.refreshOf(context);
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const MealCapturePage()),
+    );
+    if (!mounted) return;
+    refresh();
+    await _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('식단')),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          final refresh = AppScope.refreshOf(context);
-          await Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const MealCapturePage()),
-          );
-          if (!mounted) return;
-          refresh();
-          await _reload();
-        },
+        onPressed: _openCapture,
         icon: const Icon(Icons.add),
         label: const Text('기록'),
       ),
-      body: FutureBuilder<List<Meal>>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final meals = snapshot.data!;
-          if (meals.isEmpty) {
-            return const Center(child: Text('아직 식단 기록이 없습니다.'));
-          }
-          return ListView.builder(
-            itemCount: meals.length,
-            itemBuilder: (context, index) {
-              final meal = meals[index];
-              final names = meal.items.map((item) => item.menuName).join(', ');
-              final kcal = meal.items.fold<double>(
-                0,
-                (sum, item) => sum + (item.kcal ?? 0),
-              );
-              return ListTile(
-                title: Text(names.isEmpty ? '메뉴 없음' : names),
-                subtitle: Text(
-                  '${AppDateTime.formatDateTime(meal.eatenAt)} · ${formatNumber(kcal)} kcal',
+      body: SafeArea(
+        child: FutureBuilder<List<Meal>>(
+          future: _future,
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final meals = snapshot.data!;
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              children: [
+                const PageIntro(
+                  title: '식단',
+                  subtitle: '사진이나 캡처로 기록하고 숫자를 고친 뒤 저장합니다.',
                 ),
-                onTap: () async {
-                  final refresh = AppScope.refreshOf(context);
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => MealEditPage(mealId: meal.id),
-                    ),
-                  );
-                  if (!mounted) return;
-                  refresh();
-                  await _reload();
-                },
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    final services = AppScope.of(context);
-                    final refresh = AppScope.refreshOf(context);
-                    await services.meals.delete(meal.id!);
-                    if (meal.imagePath != null) {
-                      await services.files.deleteIfExists(meal.imagePath);
-                    }
-                    if (!mounted) return;
-                    refresh();
-                    await _reload();
-                  },
-                ),
-              );
-            },
-          );
-        },
+                if (meals.isEmpty)
+                  const EmptyHint(text: '아직 식단 기록이 없습니다.')
+                else
+                  ...meals.map((meal) {
+                    final names =
+                        meal.items.map((item) => item.menuName).join(', ');
+                    final kcal = meal.items.fold<double>(
+                      0,
+                      (sum, item) => sum + (item.kcal ?? 0),
+                    );
+                    return RecordTile(
+                      title: names.isEmpty ? '메뉴 없음' : names,
+                      subtitle:
+                          '${AppDateTime.formatDateTime(meal.eatenAt)} · ${formatNumber(kcal)} kcal',
+                      leading: const IconBlob(icon: Icons.restaurant_outlined),
+                      onTap: () async {
+                        final refresh = AppScope.refreshOf(context);
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MealEditPage(mealId: meal.id),
+                          ),
+                        );
+                        if (!mounted) return;
+                        refresh();
+                        await _reload();
+                      },
+                      onDelete: () async {
+                        final services = AppScope.of(context);
+                        final refresh = AppScope.refreshOf(context);
+                        await services.meals.delete(meal.id!);
+                        if (meal.imagePath != null) {
+                          await services.files.deleteIfExists(meal.imagePath);
+                        }
+                        if (!mounted) return;
+                        refresh();
+                        await _reload();
+                      },
+                    );
+                  }),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

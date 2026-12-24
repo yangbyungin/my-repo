@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../core/constants/gemini_defaults.dart';
+import '../../core/theme/app_colors.dart';
 import '../common/form_utils.dart';
+import '../common/ui_kit.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -91,38 +93,63 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('설정')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const Text('Gemini API 키는 이 기기에만 저장됩니다. 비워 두면 사진 분석을 건너뛰고 직접 입력합니다.'),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _key,
-            obscureText: _obscure,
-            decoration: InputDecoration(
-              labelText: 'Gemini API 키',
-              suffixIcon: IconButton(
-                onPressed: () => setState(() => _obscure = !_obscure),
-                icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+          const SoftCard(
+            child: Text(
+              'Gemini API 키는 이 기기에만 저장됩니다. 비워 두면 사진 분석을 건너뛰고 직접 입력합니다.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+                height: 1.45,
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _model,
-            decoration: InputDecoration(
-              labelText: 'Gemini 모델',
-              hintText: '비우면 ${GeminiDefaults.flashModel}',
+          const SizedBox(height: 12),
+          SoftCard(
+            child: Column(
+              children: [
+                TextField(
+                  controller: _key,
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    labelText: 'Gemini API 키',
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(
+                        _obscure ? Icons.visibility : Icons.visibility_off,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _model,
+                  decoration: InputDecoration(
+                    labelText: 'Gemini 모델',
+                    hintText: '비우면 ${GeminiDefaults.flashModel}',
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 24),
-          Text('일일 영양 목표', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          _num(_kcal, '칼로리 (kcal)'),
-          _num(_carb, '순탄수 (g)'),
-          _num(_protein, '단백질 (g)'),
-          _num(_fat, '지방 (g)'),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _save, child: const Text('저장')),
+          const SectionLabel('일일 영양 목표'),
+          SoftCard(
+            child: Column(
+              children: [
+                _num(_kcal, '칼로리 (kcal)'),
+                _num(_carb, '순탄수 (g)'),
+                _num(_protein, '단백질 (g)'),
+                _num(_fat, '지방 (g)'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _save, child: const Text('저장')),
+          ),
         ],
       ),
     );

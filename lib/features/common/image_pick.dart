@@ -1,25 +1,62 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/theme/app_colors.dart';
+import 'ui_kit.dart';
 
 Future<String?> pickImagePath(BuildContext context) async {
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
+    backgroundColor: AppColors.canvas,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
     builder: (context) {
       return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text('촬영'),
-              onTap: () => Navigator.pop(context, ImageSource.camera),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('갤러리에서 선택'),
-              onTap: () => Navigator.pop(context, ImageSource.gallery),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.line,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SoftCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const IconBlob(icon: Icons.photo_camera_outlined),
+                      title: const Text(
+                        '촬영',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      onTap: () => Navigator.pop(context, ImageSource.camera),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      leading: const IconBlob(
+                        icon: Icons.photo_library_outlined,
+                        color: AppColors.mintSoft,
+                        iconColor: AppColors.mint,
+                      ),
+                      title: const Text(
+                        '갤러리에서 선택',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      onTap: () => Navigator.pop(context, ImageSource.gallery),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       );
     },

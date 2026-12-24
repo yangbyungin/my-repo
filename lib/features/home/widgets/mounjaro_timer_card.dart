@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_time.dart';
 import '../../../data/models/models.dart';
 import '../../common/form_utils.dart';
+import '../../common/ui_kit.dart';
 
 class MounjaroTimerCard extends StatelessWidget {
   const MounjaroTimerCard({
@@ -17,12 +19,37 @@ class MounjaroTimerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!state.hasRecord || state.dose == null) {
-      return Card(
-        child: ListTile(
-          title: const Text('마운자로'),
-          subtitle: const Text('기록 없음'),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onOpenLog,
+      return SoftCard(
+        onTap: onOpenLog,
+        child: const Row(
+          children: [
+            IconBlob(
+              icon: Icons.timer_outlined,
+              color: AppColors.mintSoft,
+              iconColor: AppColors.mint,
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '마운자로',
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '기록 없음',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: AppColors.muted),
+          ],
         ),
       );
     }
@@ -35,40 +62,88 @@ class MounjaroTimerCard extends StatelessWidget {
       if (dose.doseUnit != null && dose.doseUnit!.trim().isNotEmpty)
         dose.doseUnit!.trim(),
     ].join(' ');
-    return Card(
-      child: InkWell(
-        onTap: onOpenLog,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+    return SoftCard(
+      onTap: onOpenLog,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      '마운자로',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  if (state.inPeakWindow)
-                    Chip(
-                      label: const Text('약효 피크 구간 24~72시간'),
-                      visualDensity: VisualDensity.compact,
-                      backgroundColor:
-                          Theme.of(context).colorScheme.secondaryContainer,
-                    ),
-                ],
+              const IconBlob(
+                icon: Icons.timer_outlined,
+                color: AppColors.mintSoft,
+                iconColor: AppColors.mint,
               ),
-              const SizedBox(height: 8),
-              Text('투약 후 $hours시간 $minutes분 경과'),
-              Text('마지막 투약: ${AppDateTime.formatDateTime(dose.dosedAt)}'),
-              if (dose.site != null && dose.site!.trim().isNotEmpty)
-                Text('부위: ${dose.site}'),
-              if (doseText.isNotEmpty) Text('용량: $doseText'),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '마운자로',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    ),
+                    if (state.inPeakWindow) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.mintSoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          '약효 피크 구간 24~72시간',
+                          style: TextStyle(
+                            color: AppColors.mint,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 14),
+          Text(
+            '투약 후 $hours시간 $minutes분 경과',
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '마지막 투약: ${AppDateTime.formatDateTime(dose.dosedAt)}',
+            style: const TextStyle(
+              color: AppColors.muted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (dose.site != null && dose.site!.trim().isNotEmpty)
+            Text(
+              '부위: ${dose.site}',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          if (doseText.isNotEmpty)
+            Text(
+              '용량: $doseText',
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
       ),
     );
   }
