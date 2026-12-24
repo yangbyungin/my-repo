@@ -46,11 +46,13 @@ class _EyeBodyCapturePageState extends State<EyeBodyCapturePage> {
     if (existing != null) {
       _front = existing.frontImagePath;
       _side = existing.sideImagePath;
-      _weight.text =
-          existing.weightKg == null ? '' : formatNumber(existing.weightKg);
+      _weight.text = formatEditableNumber(existing.weightKg);
       _note.text = existing.note ?? '';
-    } else if (inbody?.weightKg != null) {
-      _weight.text = formatNumber(inbody!.weightKg);
+    } else {
+      _front = null;
+      _side = null;
+      _note.clear();
+      _weight.text = formatEditableNumber(inbody?.weightKg);
     }
     _inbody = inbody;
     if (mounted) setState(() => _loading = false);

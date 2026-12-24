@@ -59,8 +59,16 @@ class InbodyRepository {
     return record.id!;
   }
 
-  Future<void> delete(int id) {
-    return _db.delete('inbody_records', where: 'id = ?', whereArgs: [id]);
+  Future<void> delete(int id) async {
+    await _db.transaction((txn) async {
+      await txn.update(
+        'eye_body_entries',
+        {'inbody_record_id': null},
+        where: 'inbody_record_id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete('inbody_records', where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   InbodyRecord _fromRow(Map<String, Object?> row) {

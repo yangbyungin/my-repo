@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app_services.dart';
 import '../eye_body/eye_body_list_page.dart';
 import '../home/home_page.dart';
 import '../inbody/inbody_list_page.dart';
@@ -29,7 +30,12 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (value) => setState(() => _index = value),
+        onDestinationSelected: (value) {
+          setState(() => _index = value);
+          if (value == 0) {
+            AppScope.refreshOf(context)();
+          }
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), label: '홈'),
           NavigationDestination(icon: Icon(Icons.restaurant_outlined), label: '식단'),

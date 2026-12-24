@@ -13,9 +13,12 @@ class MounjaroRepository {
     return rows.map(_fromRow).toList();
   }
 
-  Future<MounjaroDose?> latest() async {
+  Future<MounjaroDose?> latest([DateTime? now]) async {
+    final cutoff = (now ?? DateTime.now()).toIso8601String();
     final rows = await _db.query(
       'mounjaro_doses',
+      where: 'dosed_at <= ?',
+      whereArgs: [cutoff],
       orderBy: 'dosed_at DESC',
       limit: 1,
     );

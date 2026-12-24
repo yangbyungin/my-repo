@@ -33,10 +33,10 @@ class _SettingsPageState extends State<SettingsPage> {
     final goals = await services.goals.get();
     _key.text = settings.geminiApiKey ?? '';
     _model.text = settings.geminiModel ?? '';
-    _kcal.text = formatNumber(goals.kcal);
-    _carb.text = formatNumber(goals.netCarbG);
-    _protein.text = formatNumber(goals.proteinG);
-    _fat.text = formatNumber(goals.fatG);
+    _kcal.text = formatEditableNumber(goals.kcal);
+    _carb.text = formatEditableNumber(goals.netCarbG);
+    _protein.text = formatEditableNumber(goals.proteinG);
+    _fat.text = formatEditableNumber(goals.fatG);
     if (mounted) setState(() => _loading = false);
   }
 

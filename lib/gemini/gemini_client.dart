@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -57,32 +58,39 @@ class GeminiClient {
       GeminiDefaults.apiHost,
       '/v1beta/models/$model:generateContent',
     );
-    final response = await _http.post(
-      uri,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': settings.geminiApiKey!.trim(),
-      },
-      body: jsonEncode({
-        'contents': [
-          {
-            'role': 'user',
-            'parts': [
-              {'text': prompt},
-              {
-                'inline_data': {
-                  'mime_type': PathUtils.mimeTypeOf(imagePath),
-                  'data': base64Encode(bytes),
+    late final http.Response response;
+    try {
+      response = await _http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': settings.geminiApiKey!.trim(),
+            },
+            body: jsonEncode({
+              'contents': [
+                {
+                  'role': 'user',
+                  'parts': [
+                    {'text': prompt},
+                    {
+                      'inline_data': {
+                        'mime_type': PathUtils.mimeTypeOf(imagePath),
+                        'data': base64Encode(bytes),
+                      },
+                    },
+                  ],
                 },
+              ],
+              'generationConfig': {
+                'responseMimeType': 'application/json',
               },
-            ],
-          },
-        ],
-        'generationConfig': {
-          'responseMimeType': 'application/json',
-        },
-      }),
-    );
+            }),
+          )
+          .timeout(const Duration(seconds: 45));
+    } on TimeoutException {
+      throw AppException('Gemini 응답이 늦어 분석을 중단했습니다. 직접 입력해 주세요.');
+    }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw AppException(
         'Gemini 호출에 실패했습니다 (${response.statusCode}). 직접 입력해 주세요.',

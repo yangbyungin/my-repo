@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maunyi/core/constants/nutrition_defaults.dart';
 import 'package:maunyi/data/db/app_database.dart';
 import 'package:maunyi/data/models/models.dart';
+import 'package:maunyi/data/repositories/eye_body_repository.dart';
+import 'package:maunyi/data/repositories/inbody_repository.dart';
 import 'package:maunyi/data/repositories/meal_repository.dart';
 import 'package:maunyi/data/repositories/mounjaro_repository.dart';
 import 'package:maunyi/data/repositories/nutrition_goal_repository.dart';
@@ -75,6 +77,39 @@ void main() {
     final state = await timer.current(DateTime(2026, 12, 24, 12));
     expect(state.hasRecord, isFalse);
     expect(state.dose, isNull);
+  });
+
+  test('미래 투약은 홈 타이머의 마지막 기록으로 쓰지 않는다', () async {
+    final repo = MounjaroRepository(database.db);
+    await repo.insert(MounjaroDose(dosedAt: DateTime(2026, 12, 24, 8)));
+    await repo.insert(MounjaroDose(dosedAt: DateTime(2026, 12, 25, 8)));
+    final latest = await repo.latest(DateTime(2026, 12, 24, 12));
+    expect(latest, isNotNull);
+    expect(latest!.dosedAt, DateTime(2026, 12, 24, 8));
+  });
+
+  test('연결된 인바디를 삭제해도 눈바디 기록은 남는다', () async {
+    final inbody = InbodyRepository(database.db);
+    final eyeBody = EyeBodyRepository(database.db, inbody);
+    final inbodyId = await inbody.save(
+      InbodyRecord(
+        measuredAt: DateTime(2026, 12, 24, 8),
+        weightKg: 70.25,
+        source: 'manual',
+      ),
+    );
+    await eyeBody.save(
+      EyeBodyEntry(
+        recordedOn: '2026-12-24',
+        inbodyRecordId: inbodyId,
+        weightKg: 70.25,
+      ),
+    );
+    await inbody.delete(inbodyId);
+    final entry = await eyeBody.getByDate('2026-12-24');
+    expect(entry, isNotNull);
+    expect(entry!.inbodyRecordId, isNull);
+    expect(await inbody.getById(inbodyId), isNull);
   });
 
   test('투약 후 24~72시간이면 피크 뱃지를 켠다', () {

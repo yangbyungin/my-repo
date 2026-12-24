@@ -61,16 +61,20 @@ class EyeBodyRepository {
   }
 
   Future<EyeBodyEntry> _fromRow(Map<String, Object?> row) async {
-    final inbodyId = row['inbody_record_id'] as int?;
+    final recordedOn = row['recorded_on'] as String;
+    final storedId = row['inbody_record_id'] as int?;
+    final latest = await _inbody.latestOn(recordedOn);
+    final linked = latest ??
+        (storedId == null ? null : await _inbody.getById(storedId));
     return EyeBodyEntry(
       id: row['id'] as int,
-      recordedOn: row['recorded_on'] as String,
+      recordedOn: recordedOn,
       frontImagePath: row['front_image_path'] as String?,
       sideImagePath: row['side_image_path'] as String?,
-      inbodyRecordId: inbodyId,
+      inbodyRecordId: linked?.id ?? storedId,
       weightKg: (row['weight_kg'] as num?)?.toDouble(),
       note: row['note'] as String?,
-      inbody: inbodyId == null ? null : await _inbody.getById(inbodyId),
+      inbody: linked,
     );
   }
 }

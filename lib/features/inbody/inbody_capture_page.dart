@@ -50,15 +50,10 @@ class _InbodyCapturePageState extends State<InbodyCapturePage> {
       final record = await services.inbody.getById(widget.recordId!);
       if (record != null) {
         _measuredAt = record.measuredAt;
-        _weight.text = record.weightKg == null ? '' : formatNumber(record.weightKg);
-        _muscle.text = record.skeletalMuscleKg == null
-            ? ''
-            : formatNumber(record.skeletalMuscleKg);
-        _fat.text = record.bodyFatPercent == null
-            ? ''
-            : formatNumber(record.bodyFatPercent);
-        _visceral.text =
-            record.visceralFat == null ? '' : formatNumber(record.visceralFat);
+        _weight.text = formatEditableNumber(record.weightKg);
+        _muscle.text = formatEditableNumber(record.skeletalMuscleKg);
+        _fat.text = formatEditableNumber(record.bodyFatPercent);
+        _visceral.text = formatEditableNumber(record.visceralFat);
         _note.text = record.note ?? '';
         _imagePath = record.imagePath;
         _rawJson = record.geminiRawJson;
@@ -99,16 +94,16 @@ class _InbodyCapturePageState extends State<InbodyCapturePage> {
           _rawJson = result.rawJson;
           _source = 'capture_gemini';
           if (result.weightKg != null) {
-            _weight.text = formatNumber(result.weightKg);
+            _weight.text = formatEditableNumber(result.weightKg);
           }
           if (result.skeletalMuscleKg != null) {
-            _muscle.text = formatNumber(result.skeletalMuscleKg);
+            _muscle.text = formatEditableNumber(result.skeletalMuscleKg);
           }
           if (result.bodyFatPercent != null) {
-            _fat.text = formatNumber(result.bodyFatPercent);
+            _fat.text = formatEditableNumber(result.bodyFatPercent);
           }
           if (result.visceralFat != null) {
-            _visceral.text = formatNumber(result.visceralFat);
+            _visceral.text = formatEditableNumber(result.visceralFat);
           }
         } on AppException catch (error) {
           if (mounted) {

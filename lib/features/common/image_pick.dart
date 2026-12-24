@@ -31,11 +31,17 @@ Future<String?> pickImagePath(BuildContext context) async {
 }
 
 Future<DateTime?> pickDateTime(BuildContext context, DateTime initial) async {
+  final now = DateTime.now();
+  final lastDate = DateTime(now.year, now.month, now.day);
+  final firstDate = DateTime(2020);
+  var initialDate = DateTime(initial.year, initial.month, initial.day);
+  if (initialDate.isAfter(lastDate)) initialDate = lastDate;
+  if (initialDate.isBefore(firstDate)) initialDate = firstDate;
   final date = await showDatePicker(
     context: context,
-    initialDate: initial,
-    firstDate: DateTime(2020),
-    lastDate: DateTime.now().add(const Duration(days: 1)),
+    initialDate: initialDate,
+    firstDate: firstDate,
+    lastDate: lastDate,
   );
   if (date == null || !context.mounted) return null;
   final time = await showTimePicker(

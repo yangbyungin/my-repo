@@ -18,6 +18,7 @@ class _ConditionPageState extends State<ConditionPage> {
   bool? _bowel;
   final _note = TextEditingController();
   Future<List<ConditionLog>>? _future;
+  bool _saving = false;
 
   @override
   void didChangeDependencies() {
@@ -32,7 +33,10 @@ class _ConditionPageState extends State<ConditionPage> {
   }
 
   Future<void> _save() async {
-    await AppScope.of(context).condition.insert(
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      await AppScope.of(context).condition.insert(
           ConditionLog(
             loggedAt: DateTime.now(),
             bloating: _bloating,
@@ -41,15 +45,18 @@ class _ConditionPageState extends State<ConditionPage> {
             note: _note.text.trim().isEmpty ? null : _note.text.trim(),
           ),
         );
-    if (!mounted) return;
-    _note.clear();
-    setState(() {
-      _bloating = null;
-      _gas = null;
-      _bowel = null;
-      _future = AppScope.of(context).condition.list();
-    });
-    AppScope.refreshOf(context)();
+      if (!mounted) return;
+      _note.clear();
+      setState(() {
+        _bloating = null;
+        _gas = null;
+        _bowel = null;
+        _future = AppScope.of(context).condition.list();
+      });
+      AppScope.refreshOf(context)();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -69,7 +76,10 @@ class _ConditionPageState extends State<ConditionPage> {
             decoration: const InputDecoration(labelText: '메모'),
           ),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _save, child: const Text('기록 저장')),
+          FilledButton(
+            onPressed: _saving ? null : _save,
+            child: Text(_saving ? '저장 중...' : '기록 저장'),
+          ),
           const SizedBox(height: 24),
           Text('이전 기록', style: Theme.of(context).textTheme.titleMedium),
           FutureBuilder<List<ConditionLog>>(

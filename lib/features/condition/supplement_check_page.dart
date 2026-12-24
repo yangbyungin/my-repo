@@ -16,7 +16,9 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
   List<SupplementTimeSlot> _slots = [];
   Map<String, bool> _checks = {};
   bool _loading = true;
-  final String _today = AppDateTime.todayKey();
+  int _reloadGeneration = 0;
+
+  String get _today => AppDateTime.todayKey();
 
   @override
   void didChangeDependencies() {
@@ -25,96 +27,50 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
   }
 
   Future<void> _reload() async {
+    final generation = ++_reloadGeneration;
     final repo = AppScope.of(context).supplements;
-    _supplements = await repo.listActive();
-    _slots = await repo.listSlots();
-    _checks = await repo.checksOn(_today);
-    if (mounted) setState(() => _loading = false);
+    final day = _today;
+    final supplements = await repo.listActive();
+    final slots = await repo.listSlots();
+    final checks = await repo.checksOn(day);
+    if (!mounted || generation != _reloadGeneration) return;
+    setState(() {
+      _supplements = supplements;
+      _slots = slots;
+      _checks = checks;
+      _loading = false;
+    });
   }
 
   Future<void> _addSupplement() async {
-    final name = TextEditingController();
-    final dose = TextEditingController();
-    final ok = await showDialog<bool>(
+    final result = await showDialog<_SupplementDraft>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('영양제 등록'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: name,
-                decoration: const InputDecoration(labelText: '이름'),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: dose,
-                decoration: const InputDecoration(labelText: '용량 설명 (선택)'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('저장'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => const _SupplementDialog(),
     );
-    if (ok == true && name.text.trim().isNotEmpty && mounted) {
-      await AppScope.of(context).supplements.saveSupplement(
-            Supplement(
-              name: name.text.trim(),
-              doseText: dose.text.trim().isEmpty ? null : dose.text.trim(),
-              sortOrder: _supplements.length,
-            ),
-          );
-      await _reload();
-    }
-    name.dispose();
-    dose.dispose();
+    if (result == null || result.name.isEmpty || !mounted) return;
+    await AppScope.of(context).supplements.saveSupplement(
+          Supplement(
+            name: result.name,
+            doseText: result.doseText,
+            sortOrder: _supplements.length,
+          ),
+        );
+    await _reload();
   }
 
   Future<void> _addSlot() async {
-    final label = TextEditingController();
-    final ok = await showDialog<bool>(
+    final label = await showDialog<String>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('시간대 추가'),
-          content: TextField(
-            controller: label,
-            decoration: const InputDecoration(labelText: '시간대 이름'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('저장'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => const _SlotDialog(),
     );
-    if (ok == true && label.text.trim().isNotEmpty && mounted) {
-      await AppScope.of(context).supplements.saveSlot(
-            SupplementTimeSlot(
-              label: label.text.trim(),
-              sortOrder: _slots.length,
-            ),
-          );
-      await _reload();
-    }
-    label.dispose();
+    if (label == null || label.isEmpty || !mounted) return;
+    await AppScope.of(context).supplements.saveSlot(
+          SupplementTimeSlot(
+            label: label,
+            sortOrder: _slots.length,
+          ),
+        );
+    await _reload();
   }
 
   @override
@@ -137,16 +93,12 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _supplements.isEmpty || _slots.isEmpty
-              ? Center(
+          : _supplements.isEmpty && _slots.isEmpty
+              ? const Center(
                   child: Padding(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(24),
                     child: Text(
-                      _supplements.isEmpty && _slots.isEmpty
-                          ? '영양제와 시간대를 직접 등록하면 체크할 수 있습니다.'
-                          : _supplements.isEmpty
-                              ? '영양제를 등록해 주세요.'
-                              : '시간대를 추가해 주세요.',
+                      '영양제와 시간대를 직접 등록하면 체크할 수 있습니다.',
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -155,6 +107,16 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     Text('오늘 $_today'),
+                    if (_slots.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8, bottom: 12),
+                        child: Text('시간대를 추가하면 복용 체크를 할 수 있습니다.'),
+                      ),
+                    if (_supplements.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8, bottom: 12),
+                        child: Text('영양제를 등록해 주세요.'),
+                      ),
                     const SizedBox(height: 12),
                     ..._supplements.map((supplement) {
                       return Card(
@@ -195,12 +157,13 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
                                   title: Text(slot.label),
                                   value: taken,
                                   onChanged: (value) async {
+                                    final day = _today;
                                     await AppScope.of(context)
                                         .supplements
                                         .setTaken(
                                           supplementId: supplement.id!,
                                           timeSlotId: slot.id!,
-                                          dayKey: _today,
+                                          dayKey: day,
                                           taken: value ?? false,
                                         );
                                     await _reload();
@@ -231,6 +194,110 @@ class _SupplementCheckPageState extends State<SupplementCheckPage> {
                       ),
                   ],
                 ),
+    );
+  }
+}
+
+class _SupplementDraft {
+  const _SupplementDraft({required this.name, this.doseText});
+
+  final String name;
+  final String? doseText;
+}
+
+class _SupplementDialog extends StatefulWidget {
+  const _SupplementDialog();
+
+  @override
+  State<_SupplementDialog> createState() => _SupplementDialogState();
+}
+
+class _SupplementDialogState extends State<_SupplementDialog> {
+  final _name = TextEditingController();
+  final _dose = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _dose.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('영양제 등록'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: '이름'),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _dose,
+            decoration: const InputDecoration(labelText: '용량 설명 (선택)'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
+        FilledButton(
+          onPressed: () {
+            Navigator.pop(
+              context,
+              _SupplementDraft(
+                name: _name.text.trim(),
+                doseText:
+                    _dose.text.trim().isEmpty ? null : _dose.text.trim(),
+              ),
+            );
+          },
+          child: const Text('저장'),
+        ),
+      ],
+    );
+  }
+}
+
+class _SlotDialog extends StatefulWidget {
+  const _SlotDialog();
+
+  @override
+  State<_SlotDialog> createState() => _SlotDialogState();
+}
+
+class _SlotDialogState extends State<_SlotDialog> {
+  final _label = TextEditingController();
+
+  @override
+  void dispose() {
+    _label.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('시간대 추가'),
+      content: TextField(
+        controller: _label,
+        decoration: const InputDecoration(labelText: '시간대 이름'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _label.text.trim()),
+          child: const Text('저장'),
+        ),
+      ],
     );
   }
 }

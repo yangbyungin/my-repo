@@ -260,7 +260,7 @@ class _ItemEditors {
   final TextEditingController sodium;
 
   factory _ItemEditors.fromItem(MealItem item) {
-    String text(double? value) => value == null ? '' : formatNumber(value);
+    String text(double? value) => formatEditableNumber(value);
     return _ItemEditors(
       name: TextEditingController(text: item.menuName),
       kcal: TextEditingController(text: text(item.kcal)),

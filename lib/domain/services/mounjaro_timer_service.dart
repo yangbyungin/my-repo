@@ -8,8 +8,9 @@ class MounjaroTimerService {
   final MounjaroRepository _doses;
 
   Future<MounjaroTimerState> current([DateTime? now]) async {
-    final latest = await _doses.latest();
-    return fromDose(latest, now ?? DateTime.now());
+    final at = now ?? DateTime.now();
+    final latest = await _doses.latest(at);
+    return fromDose(latest, at);
   }
 
   MounjaroTimerState fromDose(MounjaroDose? dose, DateTime now) {
