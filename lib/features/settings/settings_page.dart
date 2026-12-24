@@ -146,7 +146,10 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(onPressed: _save, child: const Text('저장')),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _save, child: const Text('저장')),
+          ),
         ],
       ),
     );

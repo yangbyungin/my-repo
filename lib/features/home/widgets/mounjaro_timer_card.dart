@@ -68,6 +68,7 @@ class MounjaroTimerCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const IconBlob(
                 icon: Icons.timer_outlined,
@@ -75,28 +76,38 @@ class MounjaroTimerCard extends StatelessWidget {
                 iconColor: AppColors.mint,
               ),
               const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  '마운자로',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '마운자로',
+                      style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                    ),
+                    if (state.inPeakWindow) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.mintSoft,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          '약효 피크 구간 24~72시간',
+                          style: TextStyle(
+                            color: AppColors.mint,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (state.inPeakWindow)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.mintSoft,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    '약효 피크 구간 24~72시간',
-                    style: TextStyle(
-                      color: AppColors.mint,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: 14),

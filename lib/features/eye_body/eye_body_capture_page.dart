@@ -191,9 +191,12 @@ class _EyeBodyCapturePageState extends State<EyeBodyCapturePage> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? '저장 중...' : '저장'),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? '저장 중...' : '저장'),
+            ),
           ),
         ],
       ),

@@ -190,10 +190,13 @@ class _InbodyCapturePageState extends State<InbodyCapturePage> {
                 ),
               ),
             ),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _capture,
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('결과 화면 캡처 올리기'),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _busy ? null : _capture,
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('결과 화면 캡처 올리기'),
+            ),
           ),
           const SizedBox(height: 12),
           SoftCard(
@@ -243,9 +246,12 @@ class _InbodyCapturePageState extends State<InbodyCapturePage> {
             ),
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _save,
-            child: Text(_busy ? '처리 중...' : '저장'),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _busy ? null : _save,
+              child: Text(_busy ? '처리 중...' : '저장'),
+            ),
           ),
         ],
       ),

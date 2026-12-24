@@ -91,6 +91,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     await _reload();
   }
 
+  Future<void> _openManual() async {
+    final refresh = AppScope.refreshOf(context);
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const MealEditPage(source: 'manual'),
+      ),
+    );
+    if (!mounted) return;
+    refresh();
+    await _reload();
+  }
+
   @override
   Widget build(BuildContext context) {
     AppScope.of(context);
@@ -147,7 +159,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           label: '직접 입력',
                           color: AppColors.mintSoft,
                           iconColor: AppColors.mint,
-                          onTap: _openCapture,
+                          onTap: _openManual,
                         ),
                       ),
                     ],

@@ -92,9 +92,12 @@ class _ConditionPageState extends State<ConditionPage> {
             ),
           ),
           const SizedBox(height: 12),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? '저장 중...' : '기록 저장'),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? '저장 중...' : '기록 저장'),
+            ),
           ),
           const SizedBox(height: 20),
           const SectionLabel('이전 기록'),

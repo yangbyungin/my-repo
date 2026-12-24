@@ -238,14 +238,17 @@ class _MealEditPageState extends State<MealEditPage> {
               ),
             );
           }),
-          OutlinedButton.icon(
-            onPressed: () {
-              setState(() {
-                _items.add(_ItemEditors.fromItem(MealItem(menuName: '')));
-              });
-            },
-            icon: const Icon(Icons.add),
-            label: const Text('메뉴 추가'),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _items.add(_ItemEditors.fromItem(MealItem(menuName: '')));
+                });
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('메뉴 추가'),
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -254,9 +257,12 @@ class _MealEditPageState extends State<MealEditPage> {
             maxLines: 2,
           ),
           const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? '저장 중...' : '저장'),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? '저장 중...' : '저장'),
+            ),
           ),
         ],
       ),
