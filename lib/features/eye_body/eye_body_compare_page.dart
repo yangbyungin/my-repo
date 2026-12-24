@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
+import '../common/ui_kit.dart';
 
 class EyeBodyComparePage extends StatefulWidget {
   const EyeBodyComparePage({super.key});
@@ -53,20 +55,22 @@ class _EyeBodyComparePageState extends State<EyeBodyComparePage> {
     return Scaffold(
       appBar: AppBar(title: const Text('눈바디 비교')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           if (pastDates.isEmpty)
-            const Text('비교할 과거 기록이 없습니다.')
+            const SoftCard(child: Text('비교할 과거 기록이 없습니다.'))
           else
-            DropdownButtonFormField<String>(
-              initialValue: _pastDate,
-              decoration: const InputDecoration(labelText: '과거 날짜'),
-              items: pastDates
-                  .map(
-                    (date) => DropdownMenuItem(value: date, child: Text(date)),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _pastDate = value),
+            SoftCard(
+              child: DropdownButtonFormField<String>(
+                initialValue: _pastDate,
+                decoration: const InputDecoration(labelText: '과거 날짜'),
+                items: pastDates
+                    .map(
+                      (date) => DropdownMenuItem(value: date, child: Text(date)),
+                    )
+                    .toList(),
+                onChanged: (value) => setState(() => _pastDate = value),
+              ),
             ),
           const SizedBox(height: 16),
           Row(
@@ -83,26 +87,40 @@ class _EyeBodyComparePageState extends State<EyeBodyComparePage> {
   }
 
   Widget _column(String title, EyeBodyEntry? entry) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        if (entry == null)
-          const Text('기록 없음')
-        else ...[
-          Text(entry.recordedOn),
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          _image(entry.frontImagePath, '정면'),
-          const SizedBox(height: 8),
-          _image(entry.sideImagePath, '측면'),
-          const SizedBox(height: 8),
-          Text('체중 ${formatNumber(entry.weightKg ?? entry.inbody?.weightKg)} kg'),
-          Text('골격근 ${formatNumber(entry.inbody?.skeletalMuscleKg)} kg'),
-          Text('체지방 ${formatNumber(entry.inbody?.bodyFatPercent)} %'),
-          Text('내장지방 ${formatNumber(entry.inbody?.visceralFat)}'),
+          if (entry == null)
+            const Text(
+              '기록 없음',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            )
+          else ...[
+            Text(
+              entry.recordedOn,
+              style: const TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            _image(entry.frontImagePath, '정면'),
+            const SizedBox(height: 8),
+            _image(entry.sideImagePath, '측면'),
+            const SizedBox(height: 8),
+            Text('체중 ${formatNumber(entry.weightKg ?? entry.inbody?.weightKg)} kg'),
+            Text('골격근 ${formatNumber(entry.inbody?.skeletalMuscleKg)} kg'),
+            Text('체지방 ${formatNumber(entry.inbody?.bodyFatPercent)} %'),
+            Text('내장지방 ${formatNumber(entry.inbody?.visceralFat)}'),
+          ],
         ],
-      ],
+      ),
     );
   }
 
@@ -111,10 +129,22 @@ class _EyeBodyComparePageState extends State<EyeBodyComparePage> {
       return Container(
         height: 140,
         alignment: Alignment.center,
-        color: Colors.black12,
-        child: Text('$label 없음'),
+        decoration: BoxDecoration(
+          color: AppColors.canvasDeep,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          '$label 없음',
+          style: const TextStyle(
+            color: AppColors.muted,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       );
     }
-    return Image.file(File(path), height: 140, fit: BoxFit.cover);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.file(File(path), height: 140, fit: BoxFit.cover),
+    );
   }
 }

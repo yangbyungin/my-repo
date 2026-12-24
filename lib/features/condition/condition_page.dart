@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
+import '../common/ui_kit.dart';
 
 class ConditionPage extends StatefulWidget {
   const ConditionPage({super.key});
@@ -64,24 +66,38 @@ class _ConditionPageState extends State<ConditionPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('컨디션')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const Text('배 빵빵함, 가스, 화장실(대변) 여부를 기록합니다.'),
+          const SoftCard(
+            child: Text(
+              '배 빵빵함, 가스, 화장실(대변) 여부를 기록합니다.',
+              style: TextStyle(
+                color: AppColors.muted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
-          _choice('배 빵빵함', _bloating, (value) => setState(() => _bloating = value)),
-          _choice('가스', _gas, (value) => setState(() => _gas = value)),
-          _choice('화장실(대변)', _bowel, (value) => setState(() => _bowel = value)),
-          TextField(
-            controller: _note,
-            decoration: const InputDecoration(labelText: '메모'),
+          SoftCard(
+            child: Column(
+              children: [
+                _choice('배 빵빵함', _bloating, (value) => setState(() => _bloating = value)),
+                _choice('가스', _gas, (value) => setState(() => _gas = value)),
+                _choice('화장실(대변)', _bowel, (value) => setState(() => _bowel = value)),
+                TextField(
+                  controller: _note,
+                  decoration: const InputDecoration(labelText: '메모'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _saving ? null : _save,
             child: Text(_saving ? '저장 중...' : '기록 저장'),
           ),
-          const SizedBox(height: 24),
-          Text('이전 기록', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 20),
+          const SectionLabel('이전 기록'),
           FutureBuilder<List<ConditionLog>>(
             future: _future,
             builder: (context, snapshot) {
@@ -93,28 +109,33 @@ class _ConditionPageState extends State<ConditionPage> {
               }
               final logs = snapshot.data!;
               if (logs.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text('아직 기록이 없습니다.'),
+                return const SoftCard(
+                  child: Text(
+                    '아직 기록이 없습니다.',
+                    style: TextStyle(
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 );
               }
               return Column(
                 children: logs.map((log) {
-                  return ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(AppDateTime.formatDateTime(log.loggedAt)),
-                    subtitle: Text(
-                      '배 빵빵함 ${yesNoLabel(log.bloating)} · 가스 ${yesNoLabel(log.gas)} · 화장실 ${yesNoLabel(log.bowelMovement)}',
+                  return RecordTile(
+                    title: AppDateTime.formatDateTime(log.loggedAt),
+                    subtitle:
+                        '배 빵빵함 ${yesNoLabel(log.bloating)} · 가스 ${yesNoLabel(log.gas)} · 화장실 ${yesNoLabel(log.bowelMovement)}',
+                    leading: const IconBlob(
+                      icon: Icons.favorite_outline,
+                      color: AppColors.mintSoft,
+                      iconColor: AppColors.mint,
                     ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        await AppScope.of(context).condition.delete(log.id!);
-                        setState(() {
-                          _future = AppScope.of(context).condition.list();
-                        });
-                      },
-                    ),
+                    onDelete: () async {
+                      await AppScope.of(context).condition.delete(log.id!);
+                      setState(() {
+                        _future = AppScope.of(context).condition.list();
+                      });
+                    },
                   );
                 }).toList(),
               );
@@ -127,10 +148,12 @@ class _ConditionPageState extends State<ConditionPage> {
 
   Widget _choice(String label, bool? value, ValueChanged<bool?> onChanged) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label)),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
           SegmentedButton<String>(
             segments: const [
               ButtonSegment(value: 'unset', label: Text('미입력')),

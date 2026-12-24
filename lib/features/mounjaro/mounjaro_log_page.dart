@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
 import '../common/image_pick.dart';
+import '../common/ui_kit.dart';
 import 'mounjaro_history_page.dart';
 
 class MounjaroLogPage extends StatefulWidget {
@@ -75,43 +77,76 @@ class _MounjaroLogPageState extends State<MounjaroLogPage> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('투약 일시'),
-            subtitle: Text(AppDateTime.formatDateTime(_dosedAt)),
-            trailing: const Icon(Icons.edit_calendar),
+          SoftCard(
             onTap: () async {
               final picked = await pickDateTime(context, _dosedAt);
               if (picked != null) setState(() => _dosedAt = picked);
             },
-          ),
-          TextField(
-            controller: _site,
-            decoration: const InputDecoration(
-              labelText: '부위',
-              hintText: '직접 입력',
+            child: Row(
+              children: [
+                const IconBlob(
+                  icon: Icons.schedule_outlined,
+                  color: AppColors.mintSoft,
+                  iconColor: AppColors.mint,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '투약 일시',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        AppDateTime.formatDateTime(_dosedAt),
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.edit_calendar, color: AppColors.muted),
+              ],
             ),
           ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: '용량'),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _unit,
-            decoration: const InputDecoration(
-              labelText: '용량 단위',
-              hintText: '직접 입력',
+          const SizedBox(height: 12),
+          SoftCard(
+            child: Column(
+              children: [
+                TextField(
+                  controller: _site,
+                  decoration: const InputDecoration(
+                    labelText: '부위',
+                    hintText: '직접 입력',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _amount,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: '용량'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _unit,
+                  decoration: const InputDecoration(
+                    labelText: '용량 단위',
+                    hintText: '직접 입력',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _note,
+                  decoration: const InputDecoration(labelText: '메모'),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _note,
-            decoration: const InputDecoration(labelText: '메모'),
           ),
           const SizedBox(height: 16),
           FilledButton(

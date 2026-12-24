@@ -4,6 +4,7 @@ import '../../app_services.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
+import '../common/ui_kit.dart';
 
 class MounjaroHistoryPage extends StatefulWidget {
   const MounjaroHistoryPage({super.key});
@@ -40,9 +41,10 @@ class _MounjaroHistoryPageState extends State<MounjaroHistoryPage> {
           }
           final items = snapshot.data!;
           if (items.isEmpty) {
-            return const Center(child: Text('기록 없음'));
+            return const EmptyHint(text: '기록 없음');
           }
           return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             itemCount: items.length,
             itemBuilder: (context, index) {
               final dose = items[index];
@@ -51,25 +53,21 @@ class _MounjaroHistoryPageState extends State<MounjaroHistoryPage> {
                 if (dose.doseUnit != null && dose.doseUnit!.isNotEmpty)
                   dose.doseUnit,
               ].join(' ');
-              return ListTile(
-                title: Text(AppDateTime.formatDateTime(dose.dosedAt)),
-                subtitle: Text(
-                  [
-                    if (dose.site != null && dose.site!.isNotEmpty)
-                      '부위 ${dose.site}',
-                    if (amount.isNotEmpty) '용량 $amount',
-                  ].join(' · '),
-                ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    final refresh = AppScope.refreshOf(context);
-                    await AppScope.of(context).mounjaro.delete(dose.id!);
-                    if (!mounted) return;
-                    refresh();
-                    await _reload();
-                  },
-                ),
+              return RecordTile(
+                title: AppDateTime.formatDateTime(dose.dosedAt),
+                subtitle: [
+                  if (dose.site != null && dose.site!.isNotEmpty)
+                    '부위 ${dose.site}',
+                  if (amount.isNotEmpty) '용량 $amount',
+                ].join(' · '),
+                leading: const IconBlob(icon: Icons.medication_outlined),
+                onDelete: () async {
+                  final refresh = AppScope.refreshOf(context);
+                  await AppScope.of(context).mounjaro.delete(dose.id!);
+                  if (!mounted) return;
+                  refresh();
+                  await _reload();
+                },
               );
             },
           );

@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../core/errors/app_exception.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
 import '../common/image_pick.dart';
+import '../common/ui_kit.dart';
 
 class InbodyCapturePage extends StatefulWidget {
   const InbodyCapturePage({super.key, this.recordId});
@@ -158,41 +160,87 @@ class _InbodyCapturePageState extends State<InbodyCapturePage> {
     return Scaffold(
       appBar: AppBar(title: const Text('인바디 기록')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           if (_healthNote != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text(_healthNote!),
+              child: SoftCard(
+                color: AppColors.mintSoft,
+                child: Text(
+                  _healthNote!,
+                  style: const TextStyle(
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
+              ),
             ),
           if (_imagePath != null && File(_imagePath!).existsSync())
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Image.file(File(_imagePath!), height: 180, fit: BoxFit.cover),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Image.file(
+                  File(_imagePath!),
+                  height: 180,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
           OutlinedButton.icon(
             onPressed: _busy ? null : _capture,
-            icon: const Icon(Icons.photo_camera),
+            icon: const Icon(Icons.photo_camera_outlined),
             label: const Text('결과 화면 캡처 올리기'),
           ),
           const SizedBox(height: 12),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('측정 일시'),
-            subtitle: Text(AppDateTime.formatDateTime(_measuredAt)),
-            trailing: const Icon(Icons.edit_calendar),
+          SoftCard(
             onTap: () async {
               final picked = await pickDateTime(context, _measuredAt);
               if (picked != null) setState(() => _measuredAt = picked);
             },
+            child: Row(
+              children: [
+                const IconBlob(icon: Icons.schedule_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '측정 일시',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        AppDateTime.formatDateTime(_measuredAt),
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.edit_calendar, color: AppColors.muted),
+              ],
+            ),
           ),
-          _field(_weight, '체중 (kg)'),
-          _field(_muscle, '골격근량 (kg)'),
-          _field(_fat, '체지방률 (%)'),
-          _field(_visceral, '내장지방'),
-          TextField(
-            controller: _note,
-            decoration: const InputDecoration(labelText: '메모'),
+          const SizedBox(height: 12),
+          SoftCard(
+            child: Column(
+              children: [
+                _field(_weight, '체중 (kg)'),
+                _field(_muscle, '골격근량 (kg)'),
+                _field(_fat, '체지방률 (%)'),
+                _field(_visceral, '내장지방'),
+                TextField(
+                  controller: _note,
+                  decoration: const InputDecoration(labelText: '메모'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           FilledButton(

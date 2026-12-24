@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_time.dart';
 import '../../data/models/models.dart';
 import '../common/form_utils.dart';
 import '../common/image_pick.dart';
+import '../common/ui_kit.dart';
 
 class MealEditPage extends StatefulWidget {
   const MealEditPage({
@@ -145,36 +147,69 @@ class _MealEditPageState extends State<MealEditPage> {
         title: Text(widget.mealId == null ? '식단 저장' : '식단 수정'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           if (_imagePath != null && File(_imagePath!).existsSync())
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Image.file(File(_imagePath!), height: 180, fit: BoxFit.cover),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Image.file(
+                  File(_imagePath!),
+                  height: 180,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
             ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('식사 일시'),
-            subtitle: Text(AppDateTime.formatDateTime(_eatenAt)),
-            trailing: const Icon(Icons.edit_calendar),
+          SoftCard(
             onTap: () async {
               final picked = await pickDateTime(context, _eatenAt);
               if (picked != null) setState(() => _eatenAt = picked);
             },
+            child: Row(
+              children: [
+                const IconBlob(icon: Icons.schedule_outlined),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '식사 일시',
+                        style: TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      Text(
+                        AppDateTime.formatDateTime(_eatenAt),
+                        style: const TextStyle(
+                          color: AppColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.edit_calendar, color: AppColors.muted),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           ..._items.asMap().entries.map((entry) {
             final index = entry.key;
             final item = entry.value;
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: SoftCard(
                 child: Column(
                   children: [
                     Row(
                       children: [
-                        Expanded(child: Text('메뉴 ${index + 1}')),
+                        Expanded(
+                          child: Text(
+                            '메뉴 ${index + 1}',
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
                         if (_items.length > 1)
                           IconButton(
                             onPressed: () {
