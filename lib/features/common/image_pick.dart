@@ -32,11 +32,12 @@ Future<String?> pickImagePath(BuildContext context) async {
 
 Future<DateTime?> pickDateTime(BuildContext context, DateTime initial) async {
   final now = DateTime.now();
-  final lastDate = DateTime(now.year, now.month, now.day);
+  final today = DateTime(now.year, now.month, now.day);
   final firstDate = DateTime(2020);
   var initialDate = DateTime(initial.year, initial.month, initial.day);
-  if (initialDate.isAfter(lastDate)) initialDate = lastDate;
   if (initialDate.isBefore(firstDate)) initialDate = firstDate;
+  // 새로 고르는 날짜는 오늘까지, 이미 저장된 미래 날짜는 그대로 둔다.
+  final lastDate = initialDate.isAfter(today) ? initialDate : today;
   final date = await showDatePicker(
     context: context,
     initialDate: initialDate,
